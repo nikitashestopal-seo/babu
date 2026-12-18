@@ -320,9 +320,9 @@ function checkMis(fin){missions.forEach((m,i)=>{if(!m.done&&(fin||!m.end)&&m.f()
 const misHTML=(a,res)=>a.map(m=>'<li class="'+(res?(m.done?'ok':'no'):'')+'">'+m.t+'</li>').join('');
 
 function sign(d){$('sign').classList.toggle('on',!!d);if(d){$('signT').textContent=d<0?'Поворот налево':'Поворот направо';$('signS').textContent='встань в крайнюю '+(d<0?'левую':'правую')+' полосу';$('signA').style.transform=d<0?'':'scaleX(-1)'}}
-function randomize(){const w=pick([0,0,35,35,80]),night=Math.random()<.2,jl=Math.random()*3|0,ml=Math.random()*3|0;wl=(night?'Вечернее воскресенье. ':'')+(w>50?'За окном метель.':w?'Идёт снег.':'Морозно и солнечно.');
+function randomize(){const w=pick([0,0,35,35,80]),night=Math.random()<.2,jl=Math.random()*3|0,ml=Math.random()<.5?1+(Math.random()*2|0):-1;wl=(night?'Вечернее воскресенье. ':'')+(w>50?'За окном метель.':w?'Идёт снег.':'Морозно и солнечно.');
  return LEGS.map((g,i)=>({...g,lanes:Math.random()<(i===1?.7:.3)?L4:L3,kind:Math.random()<.5?'yard':'river',snow:Math.min(70,Math.round(w*(.6+.3*i))),dusk:i===2||night,night,
-  turns:g.turns.map(t=>t+rnd(-.04,.04)),tram:i<2&&Math.random()<.75,jamAt:i===jl?.48:0,mamAt:i===ml?rnd(.3,.56):0,kids:Math.random()<.6?[rnd(.12,.36),rnd(.55,.85)]:[rnd(.3,.8)]}))}
+  turns:g.turns.map(t=>t+rnd(-.04,.04)),tram:i<2&&Math.random()<.75,jamAt:i===jl?.48:0,mamAt:i===0?rnd(.24,.3):i===ml?rnd(.3,.5):0,kids:Math.random()<.6?[rnd(.12,.36),rnd(.55,.85)]:[rnd(.3,.8)]}))}
 function brief(i){mode='stop';pit=false;brf=i;nextMis=mkMis(i);const first=i===0;
  $('stH').textContent=first?'Воскресенье №'+sv.plays:STOPS[i-1][0];
  $('stP').textContent=first?wl+(sv.done?'':' Стрелками объезжай ямы и машины, тапай по курьерам, гуди котам и голубям. К повороту вставай в крайнюю полосу.'):STOPS[i-1][1];
@@ -424,7 +424,8 @@ function step(dt){const g=RUN[leg];let f=1;
  if((endless?legT>mamNext:g.mamAt&&!mamDone&&p>g.mamAt)&&!car&&!tr&&noX&&jam<=0&&!mm){mamDone=1;mamNext=legT+rnd(55,80);ents.push({t:'mam',x:24,y:-90,ph:0,t0:0})}
  if(g.jamAt&&!jamDone&&p>g.jamAt&&!car&&!tr&&noX&&!mm){jamDone=1;jam=8;jamRow=0;jamFree=1;duo(['a','Кажется, впереди пробка'],'Бусик пробок не боится, Бушка')}
  if(jam>0){if(Math.random()<dt*.5)carHorn(Math.random()<.4);jamRow-=dt;if(jamRow<=0){jamRow=1.5;const N=LANES.length;jamFree=Math.max(0,Math.min(N-1,jamFree+pick([-1,0,1])));for(let l=0;l<N;l++)if(l!==jamFree)ents.push({t:'car',x:LANES[l],lx:LANES[l],y:-120,v:g.v0*.42,c:pick(CARS),vt:pick(VT),jam:1})}}
- carT-=dt;if(carT<=0&&!tr&&!car&&!cr&&!mm&&jam<=0&&(endless||legT<g.dur-8)&&(tramDone||p<.3)){carT=rnd(g.car[0],g.car[1]);const l=Math.random()*LANES.length|0;ents.push({t:'car',x:LANES[l],lx:LANES[l],y:-120,v:speed*.42,c:pick(CARS),vt:pick(VT)})}
+ const mw=!endless&&g.mamAt&&!mamDone&&p>g.mamAt-.05;
+ carT-=dt;if(carT<=0&&!mw&&!tr&&!car&&!cr&&!mm&&jam<=0&&(endless||legT<g.dur-8)&&(tramDone||p<.3)){carT=rnd(g.car[0],g.car[1]);const l=Math.random()*LANES.length|0;ents.push({t:'car',x:LANES[l],lx:LANES[l],y:-120,v:speed*.42,c:pick(CARS),vt:pick(VT)})}
  courT-=dt;if(courT<=0&&(endless||legT<g.dur-3)){spawnCour();courT=rnd(2.4,5.2)}
  if(goldAt&&legT>goldAt){goldAt=endless?legT+rnd(35,50):0;spawnCour('gold')}
  if(scootAt.length&&legT>scootAt[0]){scootAt.shift();if(endless)scootAt.push(legT+rnd(20,32));spawnCour('scoot')}
