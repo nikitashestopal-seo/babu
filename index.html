@@ -406,8 +406,8 @@ function step(dt){const g=RUN[leg];let f=1;
  if(park)return parkStep(dt);
  const mm=ents.find(e=>e.t==='mam');
  if(mm){if(mm.ph===0&&mm.y>vy-335){mm.ph=1;say('m','Бабу, это же дядя Мамука!');for(let i=0;i<3;i++)setTimeout(()=>tone(500+i*160,760+i*160,.16,'sawtooth',.05),i*130)}
-  else if(mm.ph===1){mm.x+=250*dt;if(mm.x>=vx){mm.x=vx;mm.ph=2;mm.w=3.4;setTimeout(()=>say('b','Мамука, брат! Сначала парк, вечером у тебя'),1100)}}
-  else if(mm.ph===2){mm.w-=dt;if(mm.w<=0){mm.ph=3;coins+=10;pop(mm.x,mm.y-110,'+10 Шашлык в дорогу');award('mamuka');tune([659,784,988,1319]);say('a','Никитос работает, заберём по дороге')}}
+  else if(mm.ph===1){mm.x+=250*dt;if(mm.x>=vx){mm.x=vx;mm.ph=2;mm.w=6;setTimeout(()=>say('b','Мамука, брат! Сначала парк, вечером у тебя'),1500);setTimeout(()=>say('a','Никитос работает, заберём по дороге'),3600)}}
+  else if(mm.ph===2){mm.w-=dt;if(mm.w<=0){mm.ph=3;coins+=10;pop(mm.x,mm.y-110,'+10 Шашлык в дорогу');award('mamuka');tune([659,784,988,1319])}}
   else if(mm.ph===3){mm.x+=290*dt;if(mm.x>440)mm.gone=true}
   if(!(mm.ph===3&&mm.x>330)){if(mm.y>vy-215)f=0;else if(mm.y>vy-370)f=.45}}
  const tr=ents.find(e=>e.t==='tram');
