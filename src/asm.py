@@ -450,6 +450,49 @@ out=R(out," for(const a of['art0','art1'])$(a).classList.add('h');\n","")
 out=R(out,"$('bHome').style.display='none';show('stop');if(!first){tune([660,880]);","$('bHome').style.display='none';stPhase(!first&&!endless&&i<2&&RUN[i-1].dk?1:0);show('stop');if(!first){tune([660,880]);")
 out=R(out,"$('bNext').onclick=()=>{audio();if(pit){","$('bNext').onclick=()=>{audio();if(stPh===1){stPhase(2);return}if(pit){")
 assert 'art0' not in out and 'art1' not in out
+# ---------- v28: zoomed-out road. The world is drawn at ZM (0.8) so more road fits on the screen; the yard keeps 1:1.
+# XW is the strip of world that opens on each side (the background tile is built that much wider), XM is the current one (0 in the yard).
+out=R(out,"let W=390,H=844,S=1,","const ZM=.8,XW=(390/ZM-390)/2;let ZC=1,XM=0,W=390,H=844,S=1,")
+out=R(out,"S=r.width/W;H=r.height/S;C.width=r.width*d;C.height=r.height*d;x.setTransform(S*d,0,0,S*d,0,0);",
+ "ZC=mode==='bbq'?1:ZM;XM=ZC<1?XW:0;S=r.width/W;H=r.height/S/ZC;C.width=r.width*d;C.height=r.height*d;x.setTransform(S*d*ZC,0,0,S*d*ZC,XM*S*d*ZC,0);")
+out=R(out,"const vanY=()=>H-235+voff;","const vw=()=>{if((mode==='bbq'?1:ZM)!==ZC)size()};\nconst vanY=()=>H-235/ZM+voff;")
+out=R(out,"voff=introNS?0:280*iu*iu","voff=introNS?0:280/ZM*iu*iu")
+out=R(out,"if(mode==='play')step(dt*(slowT>0?.35:1));else if(mode==='bbq'&&bq)bbqStep(dt);engUp();draw()}",
+ "vw();if(mode==='play')step(dt*(slowT>0?.35:1));else if(mode==='bbq'&&bq)bbqStep(dt);engUp();vw();draw()}")
+# input: screen point -> world point, the same finger target as before
+out=R(out,"px=(ev.clientX-r.left)/S,py=(ev.clientY-r.top)/S;\n let b=null,bd=54;","px=(ev.clientX-r.left)/S/ZM-XW,py=(ev.clientY-r.top)/S/ZM;\n let b=null,bd=54/ZM;")
+# things that used to hide behind the screen edge
+out=R(out,"x:-210,y:-90","x:-210-XW,y:-90")
+out=R(out,"mm.x>440","mm.x>440+XW")
+out=R(out,"flakes.push({x:Math.random()*W,","flakes.push({x:Math.random()*(W+2*XM)-XM,")
+out=R(out,"{q.y=-10;q.x=Math.random()*W}if(q.x<-5)q.x=W+4;if(q.x>W+5)q.x=-4","{q.y=-10;q.x=Math.random()*(W+2*XM)-XM}if(q.x<-XM-5)q.x=W+XM+4;if(q.x>W+XM+5)q.x=-XM-4")
+# full-screen fills and the turn snapshot cover the wider view
+out=R(out,"x.fillRect(0,0,W,H)","x.fillRect(-XM,0,W+2*XM,H)",6)
+out=R(out,"x.fillRect(-EX,-MT,W+2*EX,H+MT)","x.fillRect(-EX-XW,-MT,W+2*EX+2*XW,H+MT)",2)
+out=R(out,"const M=520,MT=260;","const M=650,MT=325;")
+out=R(out,"const s=Math.min(1.5,SC)","const s=Math.min(1.5,SC)*ZM")
+out=R(out,"x.drawImage(bg,0,y,W,TH+.6)","x.drawImage(bg,-XW,y,W+2*XW,TH+.6)")
+out=R(out,"crossDraw(e,-EX,W+EX)","crossDraw(e,-EX-XW,W+EX+XW)")
+out=R(out,"x.fillRect(350,e.y-12,40,40);x.fillStyle=LG(0,e.y-18,0,e.y+18,'#D5DAE3','#AEB6C4');x.fillRect(324,e.y-18,66,36);x.fillStyle='#5C6AA8';x.fillRect(350,e.y-18,40,3);x.fillRect(350,e.y+15,40,3)",
+ "x.fillRect(350,e.y-12,40+XW,40);x.fillStyle=LG(0,e.y-18,0,e.y+18,'#D5DAE3','#AEB6C4');x.fillRect(324,e.y-18,66+XW,36);x.fillStyle='#5C6AA8';x.fillRect(350,e.y-18,40+XW,3);x.fillRect(350,e.y+15,40+XW,3)")
+# labels keep their size on the screen
+out=R(out,"tx=q.tx||W-48,ty=q.ty||60","tx=(q.tx||W-48)/ZM-XW,ty=(q.ty||60)/ZM")
+out=R(out,"x.scale(sc,sc)","x.scale(sc/ZM,sc/ZM)")
+out=R(out,"x.translate(0,-74);x.scale(k,k)","x.translate(0,-74);x.scale(k/ZM,k/ZM)")
+out=R(out,"x.translate(0,-66);shOn(.35,8)","x.translate(0,-66);x.scale(1/ZM,1/ZM);shOn(.35,8)")
+out=R(out,"{const a=Math.max(6,Math.min(294,e.x-45));R(a,e.y-66,90,24,12,'#fff');x.fillStyle='#1B2140';x.font='800 13px Rubik,sans-serif';x.textAlign='center';x.fillText('Тапни меня',a+45,e.y-49)}",
+ "{x.save();x.translate(Math.max(51,Math.min(339,e.x)),e.y-54);x.scale(1/ZM,1/ZM);R(-45,-12,90,24,12,'#fff');x.fillStyle='#1B2140';x.font='800 13px Rubik,sans-serif';x.textAlign='center';x.fillText('Тапни меня',0,5);x.restore()}")
+out=R(out,"const n=g.snow;x.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<n;i++){const q=flakes[i];x.beginPath();x.arc(q.x,q.y%(H+10),q.r,0,7)","const n=g.snow;x.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<n;i++){const q=flakes[i];x.beginPath();x.arc(q.x,q.y%(H+10),q.r/ZM,0,7)")
+# background tile: XW wider on both sides, more snow and firs on the left, snow or river on the right
+out=R(out,"bg.width=Math.round(W*SC);bg.height=Math.round(TH*SC);const o=x;x=bg.getContext('2d');x.setTransform(bg.width/W,0,0,bg.height/TH,0,0);\n snowStrip(0,46);",
+ "bg.width=Math.round((W+2*XW)*SC);bg.height=Math.round(TH*SC);const o=x;x=bg.getContext('2d');x.setTransform(bg.width/(W+2*XW),0,0,bg.height/TH,XW*bg.width/(W+2*XW),0);\n snowStrip(-XW,46);")
+out=R(out,"if(yard)snowStrip(350,390);else{x.fillStyle=LG(350,0,390,0,'#86B4D6','#A9CFEA','#B9DAF0');x.fillRect(350,0,40,TH);",
+ "if(yard)snowStrip(350,390+XW);else{x.fillStyle=LG(350,0,390+XW,0,'#86B4D6','#A9CFEA','#B9DAF0');x.fillRect(350,0,40+XW,TH);")
+out=R(out,"for(let i=0;i<16;i++)wrapY(rnd(0,TH),30,y=>O(rnd(360,388),y,","for(let i=0;i<34;i++)wrapY(rnd(0,TH),30,y=>O(rnd(360,388+XW),y,")
+out=R(out,"for(let i=0;i<22;i++){let a=rnd(354,388),b=rnd(30,TH-30);","for(let i=0;i<46;i++){let a=rnd(354,388+XW),b=rnd(30,TH-30);")
+out=R(out,"x.lineTo(Math.max(354,Math.min(390,a)),b)}","x.lineTo(Math.max(354,Math.min(390+XW,a)),b)}")
+out=R(out," bg.win=WN;x=o;return bg}",
+ " for(const cx of yard?[-XW/2,390+XW/2]:[-XW/2])for(let i=0;i<7;i++){x.save();x.translate(cx+rnd(-5,5),70+i*126+rnd(-24,24));const k=rnd(.6,1);x.scale(k,k);tree(0,0);x.restore()}\n bg.win=WN;x=o;return bg}")
 open(B+'game.js','w',encoding='utf-8').write(out)
 
 print('assembled')

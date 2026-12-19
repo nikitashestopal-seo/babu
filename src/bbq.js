@@ -179,10 +179,10 @@ if(window.__g){window.__g.bbq=v=>bbqStart(v);window.__g.bq=()=>bq;window.__g.bqE
 
 // ---------- iris transition, drifting snow, birds
 function irisDraw(){if(mode!=='play')return;let u=Math.min(1,irT/.9);if(park&&park.stop){const t0=leg===RUN.length-1?3.9:.75;u=Math.min(u,1-Math.max(0,Math.min(1,(park.t2-t0)/.45)))}if(u>=1)return;
- const e=u*u*(3-2*u),r=Math.max(.1,e*Math.hypot(W,H)),cx=vx,cy=vanY()-20;x.save();x.fillStyle='#12162B';x.beginPath();x.rect(0,0,W,H);x.moveTo(cx+r,cy);x.arc(cx,cy,r,0,6.2832,true);x.closePath();x.fill('evenodd');x.strokeStyle='#FFC93C';x.lineWidth=5;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();x.restore()}
+ const e=u*u*(3-2*u),r=Math.max(.1,e*Math.hypot(W+2*XW,H)),cx=vx,cy=vanY()-20;x.save();x.fillStyle='#12162B';x.beginPath();x.rect(-XW,0,W+2*XW,H);x.moveTo(cx+r,cy);x.arc(cx,cy,r,0,6.2832,true);x.closePath();x.fill('evenodd');x.strokeStyle='#FFC93C';x.lineWidth=5;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();x.restore()}
 function skyFx(g){if(mode!=='play')return;
  if(g.snow>0){x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=2.5;x.lineCap='round';for(let i=0;i<5;i++){const bx=((T*(150+i*37)+i*211)%(W+260))-130,by=((i*173+off*.35)%(H+80))-40;x.beginPath();for(let k=0;k<=6;k++){const px=bx+k*16,py=by+Math.sin(T*3+i+k*.7)*5+k*3;if(k)x.lineTo(px,py);else x.moveTo(px,py)}x.stroke()}}
- if(T>birdT){birdT=T+rnd(11,19);const d=Math.random()<.5?1:-1,y0=rnd(150,H*.5);for(let i=0;i<6;i++){const r=(i+1)>>1;birds.push({t0:T,d,x0:(d>0?-30:W+30)-d*r*20,y0:y0+(i%2?1:-1)*r*13,ph:i})}}
+ if(T>birdT){birdT=T+rnd(11,19);const d=Math.random()<.5?1:-1,y0=rnd(150,H*.5);for(let i=0;i<6;i++){const r=(i+1)>>1;birds.push({t0:T,d,x0:(d>0?-30-XW:W+30+XW)-d*r*20,y0:y0+(i%2?1:-1)*r*13,ph:i})}}
  birds=birds.filter(q=>T-q.t0<5.5);for(const q of birds){const u=T-q.t0,bx=q.x0+q.d*u*150,by=q.y0-u*40+Math.sin(u*3+q.ph)*5,w=Math.sin(u*16+q.ph)*5.5;O(bx+12,by+30,5,'rgba(12,18,45,.16)',2.5);P('M'+(bx-8)+' '+(by-w)+' Q'+(bx-3)+' '+(by-2.5)+' '+bx+' '+by+' Q'+(bx+3)+' '+(by-2.5)+' '+(bx+8)+' '+(by-w),0,'#1D2030',2.3);O(bx,by,1.9,'#1D2030')}}
 // ---------- map chooser and interactive repair
 const DPOS={glob:[128,92],shev:[234,178],mam:[62,48],nab:[276,96],ice:[84,166],home:[150,204]};
