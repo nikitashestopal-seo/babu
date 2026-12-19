@@ -341,7 +341,7 @@ const CALLS=[['n','Нана','Вы там поели?',['b','Нана, Бушк�
 let callT=14,callQ=[],mamDone=0,mamNext=40;
 function call(){if(!callQ.length)callQ=CALLS.slice().sort(()=>Math.random()-.5);const c=callQ.pop();for(let i=0;i<4;i++)setTimeout(()=>beep(i%2?1480:1320,.07,'sine',.05),i*90);
  setTimeout(()=>{say(c[0],c[1]+': '+c[2]);setTimeout(()=>say(c[3][0],c[3][1]||'Нино, уже '+cour+'!'),c[3][0]==='b'?1200:2300)},420)}
-const ZM=.8,XW=(390/ZM-390)/2;let ZC=1,XM=0,W=390,H=844,S=1,T=0,mode='title',leg=0,legT=0,off=0,speed=0,lane=1,vx=195,tilt=0,voff=0;
+const ZM=1,XW=(390/ZM-390)/2;let ZC=1,XM=0,W=390,H=844,S=1,T=0,mode='title',leg=0,legT=0,off=0,speed=0,lane=1,vx=195,tilt=0,voff=0;
 let ents=[],parts=[],pops=[],flakes=[],fly=[],rowAcc=0,gap=280,free=1,courT=2,carT=8,goldAt=0,scootAt=[],tramDone=false,markDone=false,kids=[];
 let shake=0,skid=0,mag=0,ring=0,honkCd=0,splat=0,flash=0,bounce=0,intro=0,jam=0,jamRow=0,jamFree=1,jamDone=0,nextTurn=0,tramNext=0,sprayT=0;
 let sus=3,coins=0,cour=0,dodge=0,streak=0,ice=0,bush=0,kmDone=0,pig=0,honks=0,pit=false,last=0,sound=true,ac=null;
