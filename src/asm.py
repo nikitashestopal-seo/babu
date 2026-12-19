@@ -452,7 +452,7 @@ out=R(out,"$('bNext').onclick=()=>{audio();if(pit){","$('bNext').onclick=()=>{au
 assert 'art0' not in out and 'art1' not in out
 # ---------- v28: zoomed-out road. The world is drawn at ZM (0.8) so more road fits on the screen; the yard keeps 1:1.
 # XW is the strip of world that opens on each side (the background tile is built that much wider), XM is the current one (0 in the yard).
-out=R(out,"let W=390,H=844,S=1,","const ZM=.8,XW=(390/ZM-390)/2;let ZC=1,XM=0,W=390,H=844,S=1,")
+out=R(out,"let W=390,H=844,S=1,","const ZM=1,XW=(390/ZM-390)/2;let ZC=1,XM=0,W=390,H=844,S=1,")
 out=R(out,"S=r.width/W;H=r.height/S;C.width=r.width*d;C.height=r.height*d;x.setTransform(S*d,0,0,S*d,0,0);",
  "ZC=mode==='bbq'?1:ZM;XM=ZC<1?XW:0;S=r.width/W;H=r.height/S/ZC;C.width=r.width*d;C.height=r.height*d;x.setTransform(S*d*ZC,0,0,S*d*ZC,XM*S*d*ZC,0);")
 out=R(out,"const vanY=()=>H-235+voff;","const vw=()=>{if((mode==='bbq'?1:ZM)!==ZC)size()};\nconst vanY=()=>H-235/ZM+voff;")
