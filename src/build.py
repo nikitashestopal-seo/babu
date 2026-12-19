@@ -351,6 +351,12 @@ rp('.art.h{display:none}',""".art.h{display:none}
 #stop.pb .art,#stop.pb #stP,#stop.pb #stResH,#stop.pb #stRes{display:none!important}""")
 open(p,'w',encoding='utf-8').write(s)
 
+# v28: Mamuka's yard background (src/art/yard.jpg, generated in Ideogram), read by bbq.js from a hidden <img id="yardBg">
+s=open(p,encoding='utf-8').read()
+_y=base64.b64encode(open(_D+'art/yard.jpg','rb').read()).decode()
+rp('<canvas id="c"','<img id="yardBg" alt="" hidden src="data:image/jpeg;base64,%s">\n  <canvas id="c"'%_y)
+open(p,'w',encoding='utf-8').write(s)
+
 # final step: the GitHub Pages copy (repo root index.html) with home-screen meta tags
 s=open(p,encoding='utf-8').read()
 a='<meta name="viewport"'
