@@ -232,11 +232,19 @@ const SONGS={
  bq:{ms:185,n:6,
   m:sq('D5 . F5 G5 A5 . A5 G5 F5 . E5 . D5 . E5 F5 G5 . E5 . D5 . C5 . D5 . F5 G5 A5 . C6 . Bb5 A5 G5 . A5 G5 F5 E5 D5 . D5 . . . . .'),
   b:sq('D3 . . A3 . . D3 . . A3 . . G2 . . D3 . . C3 . . G3 . . D3 . . A3 . . F2 . . C3 . . A2 . . E3 . . D3 . . A2 . .')}};
-let sgK='',sgI=0;
-function mnote(f,d,v,ty){if(!sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=ty||'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(v*.45,t+d*.5);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05)}catch(e){}}
-function sgTick(){const k=mode==='play'?(endless?'d0':'d'+leg%3):mode==='bbq'?'bq':'',s=SONGS[k];if(k!==sgK){sgK=k;sgI=0}
- if(s&&ac&&sound&&!document.hidden&&!(mode==='play'&&cine>.6)){const L=s.m.length,i=sgI++%L,f=s.m[i],b=s.b[i%s.b.length];
-  if(f>0){let h=1;while(h<8&&s.m[(i+h)%L]===-1)h++;const d=s.ms*.001*(h+.9);mnote(f,d,.1);mnote(f*2,Math.min(.6,d),s.bell?.045:.025,'sine');if(s.bell)mnote(f*4,.14,.014,'sine')}
-  if(b>0)mnote(b,s.ms*.0036,.085,'sine');if(s.bell?i%(s.n/2)===0:i%s.n===s.n/2)noise(.035,9000,7000,s.bell?.012:.014,3)}
- setTimeout(sgTick,s?s.ms:200)}
+// A soft "music box" voice: a sine, a slightly detuned twin and a short octave partial, through a low-pass and a quiet echo.
+// Steps are scheduled on the audio clock (sgT) a little ahead, not at setTimeout time, so the rhythm stays even.
+let sgK='',sgI=0,sgT=0,mBus=null;
+function mbus(){if(mBus&&mBus.ctx===ac)return mBus.inp;const i=ac.createGain(),lp=ac.createBiquadFilter(),dl=ac.createDelay(1),fb=ac.createGain(),wet=ac.createGain();lp.type='lowpass';lp.frequency.value=3000;lp.Q.value=.4;dl.delayTime.value=.29;fb.gain.value=.26;wet.gain.value=.2;
+ i.connect(lp);i.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(lp);lp.connect(master);mBus={ctx:ac,inp:i};return i}
+function mnote(f,d,v,t,slow){if(!sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),end=t+d;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+(slow?.045:.014));g.gain.exponentialRampToValueAtTime(v*.32,t+Math.min(.4,d*.5));g.gain.exponentialRampToValueAtTime(.0001,end);o.connect(g);g.connect(mbus());o.start(t);o.stop(end+.05)}catch(e){}}
+function mkey(f,d,v,t){const r=Math.max(.9,d+.55);mnote(f,r,v,t);mnote(f*1.004,r,v*.45,t);mnote(f*2,.32,v*.2,t)}
+function sgTick(){const k=mode==='play'?(endless?'d0':'d'+leg%3):mode==='bbq'?'bq':'',s=SONGS[k];if(k!==sgK){sgK=k;sgI=0;sgT=0}let w=200;
+ if(s&&ac&&ac.state==='running'&&sound&&!document.hidden&&!(mode==='play'&&cine>.6)){const st=s.ms*.001,now=ac.currentTime;if(sgT<now+.02||sgT>now+1)sgT=now+.1;
+  const L=s.m.length,i=sgI++%L,f=s.m[i],b=s.b[i%s.b.length],t=sgT;
+  if(f>0){let h=1;while(h<8&&s.m[(i+h)%L]===-1)h++;mkey(f,st*(h+.9),s.bell?.062:.056,t)}
+  if(b>0){mnote(b,st*3.6,.05,t,1);mnote(b*2,st*3.6,.018,t,1)}
+  sgT+=st;w=Math.max(8,(sgT-ac.currentTime-.1)*1000)}
+ else sgT=0;
+ setTimeout(sgTick,w)}
 sgTick();
