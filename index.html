@@ -148,6 +148,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .st{animation:stIn .35s both}@keyframes stIn{from{opacity:0;transform:scale(.6) rotate(-8deg)}}
 #end{overflow-x:hidden}.cf{position:absolute;top:-16px;width:8px;height:13px;border-radius:2px;animation:cf 2.8s linear forwards;pointer-events:none;z-index:4}@keyframes cf{to{top:105%;transform:rotate(720deg)}}
 @media (orientation:portrait){#game{max-width:none}}
+#dest{display:flex;gap:8px;flex:none}#dest button{flex:1;min-width:0;padding:10px 4px;border-radius:6px;border:2px solid #111;background:#F7F7F4;color:#111;font:700 13px/1.15 Rubik,sans-serif;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;text-align:center;min-height:58px}#dest button span{font-weight:500;font-size:11px;opacity:.7}#dest button.on{background:#2F6FDE;color:#fff;border-color:#fff;box-shadow:0 0 0 3px #2F6FDE}#dP{margin:-6px 0 0;font-size:13px;opacity:.85;flex:none}
 </style>
 </head>
 <body>
@@ -196,6 +197,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div class="art h" id="art1"><svg role="img" aria-label="Мост на Монастырский остров над замёрзшим Днепром" viewBox="0 0 350 170"><rect width="350" height="170" fill="#BFE6FF"/><rect y="104" width="350" height="66" fill="#A9D3EE"/><g fill="#EAF4FB"><ellipse cx="60" cy="140" rx="34" ry="8"/><ellipse cx="170" cy="156" rx="40" ry="8"/><ellipse cx="120" cy="120" rx="26" ry="6"/><ellipse cx="230" cy="134" rx="24" ry="6"/></g><path d="M250 112 q50 -40 100 -6 v64 h-100 z" fill="#F7FAFD"/><path d="M280 100 l12 -34 l12 34 z M308 104 l10 -30 l10 30 z" fill="#2B7A48"/><path d="M0 84 H280" stroke="#5C6AA8" stroke-width="7"/><path d="M0 84 Q70 30 140 84 Q210 30 280 84" fill="none" stroke="#5C6AA8" stroke-width="4"/><path d="M35 62 v22 M70 58 v26 M105 62 v22 M175 62 v22 M210 58 v26 M245 62 v22 M140 84 v40 M20 84 v40 M262 84 v30" stroke="#5C6AA8" stroke-width="3"/><circle class="wk" cx="0" cy="77" r="3.6" fill="#E0483D"/><circle class="wk w2" cx="0" cy="77" r="3.6" fill="#2F6FDE"/><circle cx="52" cy="34" r="16" fill="#FFC93C"/></svg></div>
     <p id="stP"></p>
     <h3 id="stResH"></h3><ul class="mis" id="stRes"></ul>
+    <h3 id="dH">Куда едем?</h3><div id="dest"></div><p id="dP"></p>
     <h3 id="stNextH"></h3><ul class="mis" id="stNext"></ul>
     <button class="go" id="bNext" type="button">Едем дальше</button>
     <button class="sec" id="bHome" type="button">На главную</button>
@@ -327,19 +329,31 @@ function sign(d){$('sign').classList.toggle('on',!!d);if(d){$('signT').textConte
 function randomize(){const w=pick([0,0,35,35,80]),night=Math.random()<.2,jl=Math.random()*3|0,ml=Math.random()<.5?1+(Math.random()*2|0):-1;wl=(night?'Вечернее воскресенье. ':'')+(w>50?'За окном метель.':w?'Идёт снег.':'Морозно и солнечно.');
  return LEGS.map((g,i)=>({...g,lanes:Math.random()<(i===1?.7:.3)?L4:L3,kind:Math.random()<.5?'yard':'river',snow:Math.min(70,Math.round(w*(.6+.3*i))),dusk:i===2||night,night,
   turns:g.turns.map(t=>t+rnd(-.04,.04)),tram:i<2&&Math.random()<.75,jamAt:i===jl?.48:0,mamAt:i===0?rnd(.24,.3):i===ml?rnd(.3,.5):0,bbqAt:i===2?rnd(.42,.5):0,kids:Math.random()<.6?[rnd(.12,.36),rnd(.55,.85)]:[rnd(.3,.8)]}))}
+const DESTS={
+ glob:{n:'Парк Глобы',to:'До парка Глобы',km:4.8,wheel:1,art:0,ds:'Колесо обозрения и лазилки в снегу',stop:['Парк Глобы','Колесо обозрения в снегу, лазилки открыты. Бабу купил билет ещё до того, как Мари успела попросить.']},
+ shev:{n:'Парк Шевченко',to:'До парка Шевченко',km:3.1,bridge:1,kind:'river',art:1,ds:'Мост на Монастырский остров и какао',stop:['Парк Шевченко','Дошли до моста на Монастырский остров. Бушка согласилась на одно какао, а выпила два.']},
+ mam:{n:'К дяде Мамуке',to:'До дяди Мамуки',km:5.6,mam:1,nearL:'Чувствуете? Дымком пахнет, почти приехали',ds:'Мангал, шашлык и вся семья во дворе',stop:['У дяди Мамуки','Наелись, наговорились, Нино насыпала Мари полные карманы мандаринок. Мамука велел приезжать каждое воскресенье.']},
+ nab:{n:'Набережная',to:'До набережной',km:3.7,kind:'river',nearL:'Вон уже Днепр виден, почти приехали',ds:'Замёрзший Днепр, утки и горячий чай',stop:['Набережная','Прошлись вдоль замёрзшего Днепра и покормили уток. Бабу купил чай, Бушка выпила свой и половину его.']},
+ ice:{n:'Каток',to:'До катка',km:2.9,nearL:'Слышу музыку с катка, почти приехали',ds:'Коньки, музыка и какао у бортика',stop:['Каток','Мари сделала три круга без падений. Бабу стоял у бортика и держал куртки, шапки и какао.']}};
+let destUsed=[];
+function destUI(i){const on=!endless&&i<2;$('dH').style.display=$('dP').style.display=on?'':'none';$('dest').style.display=on?'flex':'none';if(!on)return;
+ const hasM=!destUsed.includes('mam'),pool=Object.keys(DESTS).filter(k=>!destUsed.includes(k)&&k!=='mam').sort(()=>Math.random()-.5).slice(0,hasM?2:3);if(hasM)pool.splice(Math.random()*3|0,0,'mam');
+ const el=$('dest');el.innerHTML='';pool.forEach(k=>{const b=document.createElement('button');b.type='button';b.dataset.k=k;b.innerHTML=DESTS[k].n+'<span>'+km(DESTS[k].km)+'</span>';b.addEventListener('click',()=>{selDest(i,k);beep(660,.06,'triangle',.04)});el.appendChild(b)});selDest(i,pool[0])}
+function selDest(i,k){const d=DESTS[k],g=RUN[i];Object.assign(g,{wheel:0,bridge:0,mam:0,nearL:'',art:-1},d,{dk:k});
+ for(const b of $('dest').children)b.classList.toggle('on',b.dataset.k===k);$('dP').textContent=d.ds;nextMis=mkMis(i);$('stNextH').textContent='Заезд '+(i+1)+'. '+g.to+', '+g.lanes.length+' полосы';$('stNext').innerHTML=misHTML(nextMis)}
 function brief(i){mode='stop';pit=false;brf=i;nextMis=mkMis(i);const first=i===0;
- $('stH').textContent=first?'Воскресенье №'+sv.plays:STOPS[i-1][0];
- $('stP').textContent=first?wl+(sv.done?'':' Стрелками объезжай ямы и машины, тапай по курьерам, гуди котам и голубям. К повороту вставай в крайнюю полосу.'):STOPS[i-1][1];
- $('art0').classList.toggle('h',i!==1);$('art1').classList.toggle('h',i!==2);
+ $('stH').textContent=first?'Воскресенье №'+sv.plays:RUN[i-1].stop[0];
+ $('stP').textContent=first?wl+(sv.done?'':' Стрелками объезжай ямы и машины, тапай по курьерам, гуди котам и голубям. К повороту вставай в крайнюю полосу.'):RUN[i-1].stop[1];
+ $('art0').classList.toggle('h',first||RUN[i-1].art!==0);$('art1').classList.toggle('h',first||RUN[i-1].art!==1);
  $('stRes').innerHTML=first?'':misHTML(missions,1);$('stResH').style.display=first?'none':'';$('stResH').textContent='Заезд пройден: '+'★'.repeat(stars[i-1]||0)+'☆'.repeat(3-(stars[i-1]||0));
- $('stNextH').textContent='Заезд '+(i+1)+'. '+RUN[i].to+', '+(RUN[i].lanes.length)+' полосы';$('stNextH').style.display='';$('stNext').innerHTML=misHTML(nextMis);
+ $('stNextH').textContent='Заезд '+(i+1)+'. '+RUN[i].to+', '+(RUN[i].lanes.length)+' полосы';$('stNextH').style.display='';$('stNext').innerHTML=misHTML(nextMis);destUI(i);
  $('bNext').textContent=first?'Поехали':i===2?'Домой':'Едем дальше';$('bHome').style.display='none';show('stop');if(!first){tune([660,880]);(stars[i-1]||0)&&setTimeout(()=>tune([988,1175,1568].slice(0,stars[i-1])),400)}}
-function startLeg(i){const g=RUN[i];LANES=g.lanes;kind=g.kind;turnQ=g.turns.slice();turnA=null;tries=0;bgs={};lane=1;vx=LANES[1];sign(0);leg=i;legT=0;ents=[];parts=[];pops=[];fly=[];trk=[];shield=0;fwT=0;rowAcc=0;courT=2.5;carT=rnd(6,9);free=1;sus=3;skid=mag=splat=flash=0;tramDone=!g.tram;markDone=false;
+function startLeg(i){const g=RUN[i];if(!endless&&g.dk&&!destUsed.includes(g.dk))destUsed.push(g.dk);LANES=g.lanes;kind=g.kind;turnQ=g.turns.slice();turnA=null;tries=0;bgs={};lane=1;vx=LANES[1];sign(0);leg=i;legT=0;ents=[];parts=[];pops=[];fly=[];trk=[];shield=0;fwT=0;rowAcc=0;courT=2.5;carT=rnd(6,9);free=1;sus=3;skid=mag=splat=flash=0;tramDone=!g.tram;markDone=false;
  missions=endless?[]:nextMis;ls={cour:0,hits:0,coins:0,miss:0,turns:0,ice:0,mult:1};combo=0;mult=1;intro=1.5;park=null;jam=0;jamDone=0;kids=(g.kids||[]).slice();nextTurn=16;tramNext=28;$('bH').textContent='Бип';
  for(const el of $('ms').children)el.classList.remove('on');$('ms').style.display=endless?'none':'';
  goldAt=rnd(16,46);scootAt=[rnd(12,28),rnd(36,56)];slowT=0;zoom=1;pitch=0;mode='play';show('');hud();music(0);if(i===0){cine=2.7;cineIn=0;intro=0;introNS=1}else{introNS=0;ignition()}
  callT=rnd(11,16);bbqDone=0;bbqTry=0;mamDone=0;mamNext=40;duo(L.start[i]||L.start[2],endless?'Бушка, едем, пока бусик едет':L.startR[i]);$('tip').style.opacity=0;last=0}
-function newGame(e){endless=!!e;bbqSeen=0;sv.plays++;save();coins=cour=dodge=streak=ice=bush=kmDone=pig=honks=missAll=0;stars=[];newSt=[];missions=[];
+function newGame(e){endless=!!e;bbqSeen=0;destUsed=[];sv.plays++;save();coins=cour=dodge=streak=ice=bush=kmDone=pig=honks=missAll=0;stars=[];newSt=[];missions=[];
  if(endless){RUN=[{...LEGX}];nextMis=[];startLeg(0)}else{RUN=randomize();brief(0)}}
 function home(){mode='title';music(1);const n=Object.keys(sv.alb).length;$('bAlb').textContent='Альбом '+n+'/'+ST.length;$('bKyiv').textContent=sv.done?'До Киева':'До Киева: закрыто';$('bKyiv').classList.toggle('lock',!sv.done);
  $('best').textContent=sv.done?'Рекорды: '+sv.stars+' из 9 звёзд, '+sv.cour+' курьеров'+(sv.km?', '+km(sv.km)+' до Киева':''):'Собери 9 звёзд за одно воскресенье';show('title')}
@@ -371,7 +385,7 @@ function bump(k){if(shield){shield=0;shake=.2;bounce=.3;beep(300,.2,'triangle',.
   for(const i of['art0','art1'])$(i).classList.add('h');for(const i of['stResH','stNextH','bHome'])$(i).style.display='none';$('stRes').innerHTML=$('stNext').innerHTML='';show('stop')}}
 function overX(){mode='stop';pit=false;brf=-1;const rec=kmDone>sv.km;if(rec){sv.km=kmDone}sv.cour=Math.max(sv.cour,cour);save();
  $('stH').textContent='Бусик приехал';$('stP').textContent='Подвеска кончилась на '+km(kmDone)+'. Курьеров посчитано: '+cour+', монет: '+coins+'. '+(rec?'Это новый рекорд!':'Рекорд: '+km(sv.km)+'.');
- for(const i of['art0','art1'])$(i).classList.add('h');for(const i of['stResH','stNextH'])$(i).style.display='none';$('stRes').innerHTML=$('stNext').innerHTML='';$('bNext').textContent='Ещё раз до Киева';$('bHome').style.display='';show('stop');tune(rec?[523,659,784,1047]:[392,330])}
+ for(const i of['art0','art1'])$(i).classList.add('h');for(const i of['stResH','stNextH','dH','dP','dest'])$(i).style.display='none';$('stRes').innerHTML=$('stNext').innerHTML='';$('bNext').textContent='Ещё раз до Киева';$('bHome').style.display='';show('stop');tune(rec?[523,659,784,1047]:[392,330])}
 function nearMiss(){slowT=.55;flashW=.3;coins+=3*mult;ls.coins+=3*mult;ls.near=(ls.near||0)+1;addCombo();award('close');pop(vx,vanY()-120,'Впритирку! +'+3*mult);noise(.5,2400,500,.12,1.2);tone(900,300,.5,'sine',.05)}
 function confetti(n){const e=$('end');e.querySelectorAll('.cf').forEach(c=>c.remove());for(let i=0;i<n*7;i++){const c=document.createElement('i');c.className='cf';c.style.cssText='left:'+rnd(2,96).toFixed(1)+'%;background:'+pick(['#FFC93C','#E0483D','#4FD08A','#5FB4FF','#fff'])+';animation-delay:'+rnd(0,1.4).toFixed(2)+'s';e.appendChild(c)}}
 function scatter(e){e.gone=true;pig+=5;beep(700,.12,'triangle',.03);for(let i=0;i<6;i++)parts.push({k:'bird',x:e.x+rnd(-14,14),y:e.y+rnd(-10,10),vx:rnd(-240,240),vy:rnd(-340,-120),t:1,r:rnd(0,6)})}
@@ -404,7 +418,7 @@ function parkStep(dt){const vy=vanY();speed=park.stop?190*Math.max(0,1-park.t2/.
  const nn=ents.find(e=>e.t==='nana');if(nn){nn.w+=dt;if(nn.x<60)nn.x+=64*dt}
  drift(dt);hud();if(park.stop){park.t2+=dt;if(park.t2>(leg===RUN.length-1?4.4:1.2)){$('bH').textContent='Бип';endLeg()}}}
 function endLeg(){const g=RUN[leg];checkMis(true);stars[leg]=missions.filter(m=>m.done).length;kmDone+=g.km;missAll+=ls.miss;if(ls.hits===0)award('clean');if(g.wheel)award('wheel');
- if(leg<RUN.length-1)brief(leg+1);else finish()}
+ if(leg<RUN.length-1){if(g.mam){bbqAfter=1;bbqStart();return}brief(leg+1)}else finish()}
 
 function step(dt){const g=RUN[leg];let f=1;
  if(cine>0){cine-=dt;speed=0;voff=0;if(cine<.6&&!cineIn){cineIn=1;beep(140,.08,'square',.07);setTimeout(ignition,160)}drift(dt);hud();if(cine<=0)intro=1.3;return}
@@ -414,7 +428,7 @@ function step(dt){const g=RUN[leg];let f=1;
  if(park)return parkStep(dt);
  const mm=ents.find(e=>e.t==='mam');
  if(mm){if(mm.ph===0&&mm.y>vy-335){mm.ph=1;say('m','Бабу, это же дядя Мамука!');for(let i=0;i<3;i++)setTimeout(()=>tone(500+i*160,760+i*160,.16,'sawtooth',.05),i*130)}
-  else if(mm.ph===1){mm.x+=250*dt;if(mm.x>=vx){mm.x=vx;mm.ph=2;mm.w=6;burst(mm.x,mm.y+12,'spray',12,150);setTimeout(()=>say('b','Мамука, брат! Сначала парк, вечером у тебя'),1500);setTimeout(()=>say('a','Никитос работает, заберём по дороге'),3600)}}
+  else if(mm.ph===1){mm.x+=250*dt;if(mm.x>=vx){mm.x=vx;mm.ph=2;mm.w=6;burst(mm.x,mm.y+12,'spray',12,150);setTimeout(()=>say('b',RUN[leg].mam?'Мамука, брат! Мы как раз к тебе едем':bbqSeen?'Мамука, брат! Мы только что от тебя, спасибо':'Мамука, брат! Сначала погуляем, потом к тебе'),1500);setTimeout(()=>say('a','Никитос работает, заберём по дороге'),3600)}}
   else if(mm.ph===2){mm.w-=dt;if(mm.w<=0){mm.ph=3;coins+=10;pop(mm.x,mm.y-110,'+10 Мамука зовёт в гости');award('mamuka');tune([659,784,988,1319])}}
   else if(mm.ph===3){mm.x+=290*dt;if(mm.x>440)mm.gone=true}
   if(!(mm.ph===3&&mm.x>330)){if(mm.y>vy-215)f=0;else if(mm.y>vy-370)f=.45}}
@@ -430,7 +444,7 @@ function step(dt){const g=RUN[leg];let f=1;
   const o=LANES;if(endless)LANES=LANES===L3?L4:L3;getBG(kind==='yard'?'river':'yard');LANES=o}
  if((endless?legT>tramNext:!tramDone&&p>.42)&&!car&&noX&&!tr&&!mm){tramDone=true;tramNext=legT+rnd(34,50);ents.push({t:'tram',x:-210,y:-90});setTimeout(tramBell,700);setTimeout(()=>duo(['m','Бабу, бибикни трамваю'],'Трамвай главный, Бушка'),900)}
  if((endless?legT>mamNext:g.mamAt&&!mamDone&&p>g.mamAt)&&!car&&!tr&&noX&&jam<=0&&!mm){mamDone=1;mamNext=legT+rnd(55,80);ents.push({t:'mam',x:24,y:-90,ph:0,t0:0})}
- if(g.bbqAt&&!bbqDone&&p>g.bbqAt&&p<.9&&!car&&!tr&&noX&&jam<=0&&!mm){bbqDone=1;ents.push({t:'cross',x:195,y:-150,dir:1,tg:LANES.length-1,bbq:1});sign(1);$('signT').textContent='К Мамуке на шашлык';duo(['m','Бабу, это же поворот к дяде Мамуке!'],'Заедем, Бушка. Нам в правую полосу')}
+ if(g.bbqAt&&!bbqDone&&!bbqSeen&&p>g.bbqAt&&p<.9&&!car&&!tr&&noX&&jam<=0&&!mm){bbqDone=1;ents.push({t:'cross',x:195,y:-150,dir:1,tg:LANES.length-1,bbq:1});sign(1);$('signT').textContent='К Мамуке на шашлык';duo(['m','Бабу, это же поворот к дяде Мамуке!'],'Заедем, Бушка. Нам в правую полосу')}
  if(g.jamAt&&!jamDone&&p>g.jamAt&&!car&&!tr&&noX&&!mm){jamDone=1;jam=8;jamRow=0;jamFree=1;duo(['a','Кажется, впереди пробка'],'Бусик пробок не боится, Бушка')}
  if(jam>0){if(Math.random()<dt*.5)carHorn(Math.random()<.4);jamRow-=dt;if(jamRow<=0){jamRow=1.5;const N=LANES.length;jamFree=Math.max(0,Math.min(N-1,jamFree+pick([-1,0,1])));for(let l=0;l<N;l++)if(l!==jamFree)ents.push({t:'car',x:LANES[l],lx:LANES[l],y:-120,v:g.v0*.42,c:pick(CARS),vt:pick(VT),jam:1})}}
  const mw=!endless&&g.mamAt&&!mamDone&&p>g.mamAt-.05;
@@ -439,7 +453,7 @@ function step(dt){const g=RUN[leg];let f=1;
  if(goldAt&&legT>goldAt){goldAt=endless?legT+rnd(35,50):0;spawnCour('gold')}
  if(scootAt.length&&legT>scootAt[0]){scootAt.shift();if(endless)scootAt.push(legT+rnd(20,32));spawnCour('scoot')}
  if(kids.length&&p>kids[0]&&noX){kids.shift();ents.push({t:'kid',x:Math.random()<.5?56:337,y:-60,c:pick(['#E0483D','#2F6FDE','#FFC93C','#1FA37A'])})}
- if(!markDone&&p>(g.bridge?.5:.86)){markDone=true;if(g.wheel)say('a','Вон колесо обозрения, почти приехали');if(g.bridge&&kind==='river'){ents.push({t:'bridge',x:370,y:-60});award('bridge');say('m','Бабу, мост на Монастырский!')}}
+ if(!markDone&&p>(g.bridge?.5:.86)){markDone=true;if(g.wheel)say('a','Вон колесо обозрения, почти приехали');else if(g.nearL)say('a',g.nearL);if(g.bridge&&kind==='river'){ents.push({t:'bridge',x:370,y:-60});award('bridge');say('m','Бабу, мост на Монастырский!')}}
  callT-=dt;if(callT<=0&&!cr&&!tr&&jam<=0){callT=rnd(17,27);call()}
  pedT-=dt;if(pedT<=0&&speed>60){pedT=rnd(1.1,2.6);ents.push({t:'ped',x:pick([52,60,331,343]),y:-40,v:pick([-1,1])*rnd(25,50),c:pick(['#E0483D','#2F6FDE','#1FA37A','#8E5BD0','#3A4055','#F26A12']),h:pick(['#F4F6FB','#FFC93C','#2B3566','#E0483D']),ph:rnd(0,6),dog:Math.random()<.22})}
  for(const q of trk)q.y+=d;trk.push({x:vx,y:vy+58});if(trk.length>90)trk.shift();
@@ -792,7 +806,7 @@ $('bH').addEventListener('pointerdown',ev=>{ev.stopPropagation();ev.preventDefau
 window.__g={mam(){ents.push({t:'mam',x:24,y:-90,ph:0,t0:0})},call,nearMiss,setLane(n){lane=n},get t(){return{turnA:!!turnA,kind,lane,q:turnQ.slice(),N:LANES.length,park:park&&{...park},mult,combo,missions:missions.map(m=>[m.t,!!m.done]),stars,jam,endless,km:kmDone,sv}},get s(){return{mode,leg,legT,cour,coins,sus,n:ents.length,pig,honks,ice,dodge}},skip(t){legT=t},ents:()=>ents,god(){sus=3},kill(){sus=1},vy:()=>vanY(),honk,award};
 
 // ---------- Mamuka's yard
-let bq=null,bbqDone=0,bbqTry=0,bbqSeen=0;
+let bq=null,bbqDone=0,bbqTry=0,bbqSeen=0,bbqAfter=0;
 const fI={};for(const k of['m','b','a','k']){const s=String(AV[k]||'').match(/src="([^"]+)"/);if(s){fI[k]=new Image();fI[k].src=s[1]}}
 {const e=$('tR')&&$('tR').querySelector('img');if(e){fI.b=new Image();fI.b.src=e.src}}
 const BQP=[{k:'b',x:48,s:1,c:'#46557A',c2:'#2C3754',sc:'#D8493E'},{k:'m',x:112,s:.8,c:'#19B5A5',c2:'#0F8377',sc:'#FFC93C'},{k:'k',x:195,s:1.1,c:'#4A5068',c2:'#30354A',sc:'#2F6FDE',ap:1},{k:'a',x:280,s:.94,c:'#F0876A',c2:'#C9603F',sc:'#F4F6FB'},{k:'o',x:343,s:.9,c:'#8E5BD0',c2:'#6A3FA8',sc:'#FFC93C'}];
@@ -891,11 +905,11 @@ function bbqStart(v){const n=sv.bbq||0;
   [5.6,()=>{b.ph=1;b.t=0;b.msg=['Тапай по шампуру, когда мясо золотое','Жми «Дуй!»: держи жар в зелёной зоне','Тапай по тому, кто просит шашлык'][b.v];$('bH').textContent=b.v===1?'Дуй!':'Бип';
    say('k',['Мамука: Мари, доверяю тебе мангал. Переворачивай, когда золотое','Мамука: Угли остывают! Маши, только пожар не раздуй','Мамука: Мари, раздавай! Кто просит, тому шампур'][b.v]);tune([784,988],.12)}]]}
 function bbqEnd(sc){const b=bq;sc=Math.max(0,Math.min(10,Math.round(sc)));b.ph=2;b.t=0;b.msg='Шашлык готов!';b.sc=sc;const c=6+sc*2;coins+=c;ls.coins+=c;sus=3;shield=1;hud();$('hTo').textContent='У дяди Мамуки';$('bH').textContent='Бип';
- for(const p of b.P){p.ch=4.6;p.ask=0}award('bbq');if(sc>=9)award('chef');toast((sc>=8?'Шашлык удался! ':sc>=5?'Вкусно вышло! ':'Съели всё равно всё. ')+'+'+c+' монет');toast('Мамука подтянул подвеску, Дарья налила чай в термос');
+ for(const p of b.P){p.ch=4.6;p.ask=0}award('bbq');if(sc>=9)award('chef');toast((sc>=8?'Шашлык удался! ':sc>=5?'Вкусно вышло! ':'Съели всё равно всё. ')+'+'+c+' монет');if(!bbqAfter)toast('Мамука подтянул подвеску, Дарья налила чай в термос');
  tune([523,659,784,1047,1319],.13);for(let i=0;i<26;i++)b.ps.push({k:'st',x:rnd(30,360),y:bqM()-rnd(60,200),vx:rnd(-30,30),vy:rnd(-60,20),t:rnd(.6,1.4),t0:1.4,r:rnd(2,4)});
  say('k',sc>=8?'Мамука: Мари, ты настоящий мастер мангала!':sc>=5?'Мамука: Молодец, Мари! Рука уже набита':'Мамука: Для начала отлично. В следующий раз будет ещё лучше');
  setTimeout(()=>say('m','Дядя Мамука, у тебя вкуснее всех!'),1500);setTimeout(()=>say('a',pick(['Никитосу завернём с собой','Никитос обидится, что без него. Берём ему порцию'])),3000)}
-function bbqLeave(){bq=null;sv.bbq=(sv.bbq||0)+1;save();bbqSeen=1;mode='play';ents=[];parts=[];trk=[];pops=[];rowAcc=0;intro=1.5;introNS=0;carT=rnd(5,8);callT=rnd(9,13);courT=2.5;last=0;hud();ignition();duo(['m','Бабу, я объелась. Спасибо дяде Мамуке'],'Бушка, вот теперь домой')}
+function bbqLeave(){bq=null;sv.bbq=(sv.bbq||0)+1;save();bbqSeen=1;if(bbqAfter){bbqAfter=0;pops=[];$('bH').textContent='Бип';brief(leg+1);return}mode='play';ents=[];parts=[];trk=[];pops=[];rowAcc=0;intro=1.5;introNS=0;carT=rnd(5,8);callT=rnd(9,13);courT=2.5;last=0;hud();ignition();duo(['m','Бабу, я объелась. Спасибо дяде Мамуке'],'Бушка, вот теперь домой')}
 function bbqStep(dt){const b=bq,mt=bqM(),gy=bqG();b.t+=dt;speed=0;drift(dt);b.fan=Math.max(0,b.fan-dt*3);
  if(Math.random()<dt*8)b.ps.push({k:'sm',x:rnd(70,320),y:mt+8,vx:rnd(-8,8)+Math.sin(T)*12,vy:-rnd(26,52),t:2.3,t0:2.3,r:rnd(6,12)});
  if(Math.random()<dt*(5+b.heat*9))b.ps.push({k:'sp',x:rnd(70,320),y:mt+30,vx:rnd(-25,25),vy:-rnd(60,150),t:.8,t0:.8,r:rnd(1,2.2)});
