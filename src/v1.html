@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Бабу брум брум</title>
+<meta name="claude:search" content="Бабу брум брум: аркадная игра для телефона с видом сверху. Серый бусик едет по набережной, стрелками объезжаешь ямы, лужи и конусы, собираешь монетки и тапом считаешь курьеров с жёлтыми рюкзаками. Три заезда за одно воскресенье, в конце итоги. Раннер, гонка на три полосы.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--navy:#1B2140;--navy2:#232B55;--navy3:#2B3566;--sun:#FFC93C;--soft:#D5DAF0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#12162B;color:#fff;font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#game{position:relative;height:100%;max-width:430px;margin:0 auto;overflow:hidden;background:#3D4354;touch-action:none}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;top:12px;left:12px;right:12px;background:var(--navy);border-radius:16px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.hud .row{display:flex;justify-content:space-between;gap:10px}
+.hud .k{font-size:13px;color:var(--soft)}
+.hud .v{font-size:22px;font-weight:800;line-height:1.1}
+.hud .mid .v{color:var(--sun)}
+.hud .r{text-align:right}
+.sus{display:flex;align-items:center;gap:10px}
+.sus i{width:30px;height:8px;border-radius:4px;background:var(--sun);display:block}
+.sus i.off{background:var(--navy3)}
+.sus span{display:flex;gap:6px}
+#mute{margin-left:auto;background:var(--navy3);color:#fff;border:0;border-radius:10px;font-size:13px;font-weight:700;padding:6px 10px;min-height:32px}
+.talk{position:absolute;left:12px;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;pointer-events:none}
+.talk div{border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:8px;min-height:56px;font-size:13px;font-weight:700;line-height:1.25;color:var(--navy);opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.talk div.on{opacity:1;transform:none}
+.talk svg{flex:none;border-radius:50%}
+#tL{background:#fff}#tR{background:var(--sun)}
+.tip{position:absolute;left:12px;right:12px;bottom:166px;text-align:center;pointer-events:none;transition:opacity .4s}
+.tip span{display:inline-block;background:var(--navy);color:var(--soft);font-size:13px;font-weight:500;padding:5px 12px;border-radius:12px}
+.scr{position:absolute;inset:0;background:var(--navy);display:none;flex-direction:column;gap:14px;padding:20px;overflow-y:auto}
+.scr.on{display:flex}
+.scr h1{margin:0;font-size:44px;line-height:1.02;font-weight:800}
+.scr h2{margin:0;font-size:28px;line-height:1.1;font-weight:800}
+.scr p{margin:0;font-size:15px;color:var(--soft)}
+.art{border-radius:16px;overflow:hidden;flex:none}
+.art svg{display:block;width:100%;height:auto}
+.go{margin-top:auto;flex:none;height:60px;border-radius:14px;border:0;background:var(--sun);color:var(--navy);font-size:18px;font-weight:800}
+.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.how div,.stat div{background:var(--navy2);border-radius:14px;padding:12px;font-size:13px;color:var(--soft)}
+.how b{display:block;color:#fff;font-size:15px}
+.stat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat b{display:block;font-size:26px;font-weight:800;line-height:1.1;color:var(--sun)}
+.rank{background:#fff;color:var(--navy);border-radius:14px;padding:10px 14px;font-size:13px;font-weight:700}
+.rank b{display:block;font-size:18px;font-weight:800}
+.dir{position:absolute;bottom:80px;width:88px;height:76px;border-radius:18px;border:3px solid #fff;background:rgba(27,33,64,.88);display:flex;align-items:center;justify-content:center;padding:0;touch-action:none}
+.dir:active{background:#FFC93C}.dir:active path{stroke:#1B2140}
+#bL{left:12px}#bR{right:12px}
+#stop{justify-content:center;background:rgba(27,33,64,.94)}
+#stop .go{margin-top:8px}
+</style>
+</head>
+<body>
+<div id="game">
+  <canvas id="c" aria-label="Игровое поле: бусик едет по дороге"></canvas>
+
+  <div class="hud" id="hud">
+    <div class="row">
+      <div><div class="k" id="hTo">До парка Глобы</div><div class="v" id="hKm">4,8 км</div></div>
+      <div class="mid"><div class="k">Курьеры</div><div class="v" id="hCour">0</div></div>
+      <div class="r"><div class="k">Монеты</div><div class="v" id="hCoin">0</div></div>
+    </div>
+    <div class="sus"><div class="k">Подвеска бусика</div><span><i id="s1"></i><i id="s2"></i><i id="s3"></i></span><button id="mute" type="button">Звук: да</button></div>
+  </div>
+
+  <div class="tip" id="tip"><span>Стрелки: рулить · тап по курьеру: посчитать</span></div>
+  <button class="dir" id="bL" type="button" aria-label="Влево"><svg width="40" height="40" viewBox="0 0 24 24" fill="none"><path d="M15 4l-8 8 8 8" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="dir" id="bR" type="button" aria-label="Вправо"><svg width="40" height="40" viewBox="0 0 24 24" fill="none"><path d="M9 4l8 8-8 8" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+
+  <div class="talk">
+    <div id="tL"><span id="tLa"></span><span id="tLt"></span></div>
+    <div id="tR">
+      <svg role="img" aria-label="Бабу" width="40" height="40" viewBox="0 0 64 64"><rect width="64" height="64" fill="#fff"/><path d="M3 64 Q5 43 32 43 Q59 43 61 64 Z" fill="#2F6FDE"/><path d="M26 45 l6 6 l6 -6" fill="none" stroke="#1F56B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="23" y="35" width="18" height="11" rx="4" fill="#D9A27A"/><ellipse cx="32" cy="24" rx="14" ry="14" fill="#E8B48C"/><ellipse cx="32" cy="30" rx="16" ry="11.5" fill="#E8B48C"/><path d="M17 24 q-1 -6 2 -9 M47 24 q1 -6 -2 -9" fill="none" stroke="#B9BEC8" stroke-width="3" stroke-linecap="round"/><path d="M23 20 h7 M34 20 h7" fill="none" stroke="#3A2A20" stroke-width="2.5" stroke-linecap="round"/><circle cx="27" cy="25" r="1.7" fill="#1B2140"/><circle cx="37" cy="25" r="1.7" fill="#1B2140"/><path d="M25 32 q7 6 14 0" fill="none" stroke="#1B2140" stroke-width="2" stroke-linecap="round"/></svg>
+      <span id="tRt"></span>
+    </div>
+  </div>
+
+  <div class="scr on" id="title">
+    <p>Воскресенье · 10:00</p>
+    <h1>Бабу брум брум</h1>
+    <p>Одно воскресенье, один бусик и все курьеры Днепра.</p>
+    <div class="art">
+      <svg role="img" aria-label="Серый бусик Бабу стоит у дома" viewBox="0 0 350 200">
+        <rect width="350" height="200" fill="#BFE6FF"/><circle cx="296" cy="42" r="22" fill="#FFC93C"/>
+        <rect x="0" y="70" width="90" height="90" fill="#9CC7E6"/><rect x="250" y="54" width="100" height="106" fill="#9CC7E6"/>
+        <rect x="0" y="150" width="350" height="50" fill="#5B647A"/>
+        <rect x="20" y="176" width="40" height="5" fill="#F4F6FB"/><rect x="100" y="176" width="40" height="5" fill="#F4F6FB"/><rect x="180" y="176" width="40" height="5" fill="#F4F6FB"/><rect x="260" y="176" width="40" height="5" fill="#F4F6FB"/>
+        <g transform="translate(0 -26)">
+          <rect x="62" y="100" width="196" height="84" rx="10" fill="#A9B1BC"/><path d="M256 122 L290 134 Q300 138 300 150 L300 184 L256 184 Z" fill="#A9B1BC"/>
+          <rect x="62" y="168" width="238" height="16" rx="4" fill="#7C8594"/><rect x="206" y="110" width="44" height="34" rx="5" fill="#E6F4FF"/>
+          <path d="M256 112 L256 144 L286 144 Z" fill="#E6F4FF"/><circle cx="230" cy="130" r="10" fill="#E8B48C"/><path d="M220 144 Q230 136 240 144 Z" fill="#2F6FDE"/>
+          <line x1="200" y1="104" x2="200" y2="168" stroke="#7C8594" stroke-width="2"/><rect x="292" y="152" width="8" height="10" rx="2" fill="#FFE08A"/>
+          <circle cx="108" cy="186" r="17" fill="#232838"/><circle cx="108" cy="186" r="7" fill="#C9CFD8"/><circle cx="262" cy="186" r="17" fill="#232838"/><circle cx="262" cy="186" r="7" fill="#C9CFD8"/>
+        </g>
+      </svg>
+    </div>
+    <div class="how">
+      <div><b>Стрелки</b>влево и вправо: объезжай ямы, лужи и конусы</div>
+      <div><b>Тап по курьеру</b>с жёлтым рюкзаком: плюс один в счёт</div>
+    </div>
+    <p id="best"></p>
+    <button class="go" id="bStart" type="button">Бабу, поехали!</button>
+  </div>
+
+  <div class="scr" id="stop">
+    <h2 id="stH"></h2>
+    <p id="stP"></p>
+    <button class="go" id="bNext" type="button">Едем дальше</button>
+  </div>
+
+  <div class="scr" id="end">
+    <p>Итоги воскресенья</p>
+    <h2>Воскресенье удалось</h2>
+    <p>Бусик привёз всех домой. До следующего воскресенья, в 10:00.</p>
+    <div class="stat">
+      <div><b id="eKm"></b>на бусике</div>
+      <div><b id="eCour"></b>курьеров посчитано</div>
+      <div><b id="eDodge"></b>ям и конусов Бабу объехал</div>
+      <div><b id="eCoin"></b>монет собрано</div>
+      <div><b id="ePud"></b>луж форсировано</div>
+      <div><b id="eBush"></b>раз прозвучало «Бушка»</div>
+    </div>
+    <p id="eIce"></p>
+    <div class="rank">Звание Мари<b id="eRank"></b></div>
+    <div class="rank">Звание Бабу<b>Лучший водитель бусика</b></div>
+    <button class="go" id="bAgain" type="button">Ещё одно воскресенье</button>
+  </div>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const wrap=$('game'),C=$('c'),x=C.getContext('2d');
+const AV={
+ m:'<svg role="img" aria-label="Мари" width="40" height="40" viewBox="0 0 64 64"><rect width="64" height="64" fill="#19B5A5"/><path d="M16 64 V28 a16 16 0 0 1 32 0 V64 Z" fill="#6B4A32"/><rect x="27" y="38" width="10" height="9" fill="#DDAA85"/><path d="M12 64 Q14 46 32 46 Q50 46 52 64 Z" fill="#2B3566"/><rect x="15" y="30" width="8" height="30" rx="4" fill="#6B4A32"/><rect x="41" y="30" width="8" height="30" rx="4" fill="#6B4A32"/><ellipse cx="32" cy="28" rx="11" ry="12.5" fill="#F0C29E"/><path d="M21 27 a11 12.5 0 0 1 22 0 q-5 -7 -11 -6.5 q-6 -0.5 -11 6.5 Z" fill="#6B4A32"/><circle cx="28" cy="29" r="1.6" fill="#1B2140"/><circle cx="36" cy="29" r="1.6" fill="#1B2140"/><path d="M27 34 q5 4 10 0" fill="none" stroke="#1B2140" stroke-width="2" stroke-linecap="round"/></svg>',
+ a:'<svg role="img" aria-label="Аня" width="40" height="40" viewBox="0 0 64 64"><rect width="64" height="64" fill="#FFD9C7"/><path d="M17 50 V27 a15 15 0 0 1 30 0 V50 Z" fill="#4A2F1F"/><rect x="27" y="38" width="10" height="9" fill="#DDAA85"/><path d="M12 64 Q14 46 32 46 Q50 46 52 64 Z" fill="#FF8A5C"/><ellipse cx="32" cy="28" rx="11" ry="12.5" fill="#F0C29E"/><path d="M21 28 a11 12.5 0 0 1 22 0 q-3 -8 -13 -8 q-6 1 -9 8 Z" fill="#4A2F1F"/><circle cx="28" cy="29" r="1.6" fill="#1B2140"/><circle cx="36" cy="29" r="1.6" fill="#1B2140"/><path d="M27 34 q5 3 10 0" fill="none" stroke="#1B2140" stroke-width="2" stroke-linecap="round"/></svg>'
+};
+const LANES=[130,195,260];
+const LEGS=[
+ {to:'До парка Глобы',km:4.8,dur:70,v0:250,v1:310,max:1},
+ {to:'До парка Шевченко',km:3.1,dur:70,v0:290,v1:350,max:2},
+ {to:'До дома',km:6.4,dur:75,v0:320,v1:380,max:2,dusk:1}
+];
+const STOPS=[
+ ['Парк Глобы','Мари сразу пошла на лазилки. Бабу купил билет ещё до того, как она успела попросить. Аня держит куртку и кофе.'],
+ ['Парк Шевченко','Бабу предложил мороженое, кукурузу, шарик и сладкую вату. Бушка согласилась на одно мороженое. Пора домой, но курьеры ещё не посчитаны.']
+];
+const pick=a=>a[Math.random()*a.length|0];
+const L={
+ cour:['Считай, Бушка','Глаз-алмаз, Бушка','Этот наш, записывай','Их тут больше, чем ям','Бушка, не пропусти следующего'],
+ hit:['Это не яма, это рельеф','Яма сама выскочила','Подвеска выдержит. Наверное','Так и было задумано'],
+ hitL:[['m','Бабу, мы взлетаем?'],['a','Мой кофе!'],['m','Бабу, это была яма'],['a','Я держусь, держусь']],
+ cone:['Конус сам виноват','Ремонт дороги, а чинить теперь бусик'],
+ pud:['Бесплатная мойка, Бушка','Бусик любит купаться'],
+ pudL:[['m','Бабу, мы теперь подводная лодка'],['a','Окно! Закройте окно!']],
+ praise:[['m','Бабу, ты лучший водитель'],['a','Ни одной ямы, я в шоке'],['m','Бабу, это было красиво']],
+ praiseR:['Я знаю, Бушка','Тридцать лет стажа','Бусик меня слушается'],
+ start:[['m','Бабу, я ещё сплю'],['m','Бабу, едем за мороженым'],['a','Все пристегнулись?']],
+ startR:['Просыпайся, Бушка, курьеры ждут','Сначала парк, Бушка','Бушка, домой, но красиво']
+};
+let W=390,H=844,S=1,mode='title',leg=0,legT=0,off=0,speed=0,lane=1,vx=195,tilt=0;
+let ents=[],parts=[],pops=[],rowAcc=0,gap=240,free=1,courT=2,shake=0,slow=0;
+let sus=3,coins=0,cour=0,dodge=0,streak=0,pud=0,bush=0,kmDone=0,pit=false,last=0,sound=true,ac=null;
+let tmL=0,tmR=0;
+
+function size(){const r=wrap.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);S=r.width/W;H=r.height/S;C.width=r.width*d;C.height=r.height*d;x.setTransform(S*d,0,0,S*d,0,0)}
+const ro=new ResizeObserver(size);ro.observe(wrap);size();
+const vanY=()=>H-235;
+
+function beep(f,d,t,v){if(!sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.value=v||.06;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function say(who,t){if(who==='b'){if(t.includes('Бушка'))bush++;$('tRt').textContent=t;$('tR').classList.add('on');clearTimeout(tmR);tmR=setTimeout(()=>$('tR').classList.remove('on'),2800)}
+ else{$('tLa').innerHTML=AV[who];$('tLt').textContent=t;$('tL').classList.add('on');clearTimeout(tmL);tmL=setTimeout(()=>$('tL').classList.remove('on'),2800)}}
+const km=n=>n.toFixed(1).replace('.',',')+' км';
+function hud(){const g=LEGS[leg];$('hTo').textContent=g.to;$('hKm').textContent=km(Math.max(0,g.km*(1-legT/g.dur)));$('hCour').textContent=cour;$('hCoin').textContent=coins;[1,2,3].forEach(i=>$('s'+i).classList.toggle('off',i>sus))}
+function show(id){for(const s of['title','stop','end'])$(s).classList.toggle('on',s===id)}
+
+function startLeg(i){leg=i;legT=0;ents=[];parts=[];pops=[];rowAcc=0;courT=1.5;lane=1;free=1;sus=3;mode='play';show('');hud();
+ const s=L.start[i];say(s[0],s[1]);setTimeout(()=>say('b',L.startR[i]),900);$('tip').style.opacity=i?0:1;if(!i)setTimeout(()=>$('tip').style.opacity=0,6000);last=0}
+function newGame(){coins=cour=dodge=streak=pud=bush=kmDone=0;startLeg(0)}
+
+function spawnRow(){const g=LEGS[leg];free=Math.max(0,Math.min(2,free+(Math.random()*3|0)-1));
+ const n=g.max>1&&Math.random()<.45?2:1,o=[0,1,2].filter(l=>l!==free).sort(()=>Math.random()-.5).slice(0,n);
+ for(const l of o){const r=Math.random();ents.push({t:r<.55?'hole':r<.8?'pud':'cone',x:LANES[l],y:-60,v:0})}
+ if(Math.random()<.65)for(let i=0;i<3;i++)ents.push({t:'coin',x:LANES[free],y:-135-i*50,v:0})}
+function spawnCour(){const k=Math.random()*4|0,e={t:'cour',v:0,y:-60,s:.78,flip:false};
+ if(k===0){e.x=56;e.s=.7;e.v=90}else if(k===1){e.x=337;e.s=.72;e.v=-60;e.flip=true}else if(k===2){e.x=86;e.v=130}else{e.x=304;e.v=120}
+ ents.push(e)}
+
+function bump(kind){sus--;shake=.35;streak=0;beep(90,.25,'square',.08);say('b',pick(kind==='cone'?L.cone:L.hit));const l=pick(L.hitL);say(l[0],l[1]);
+ if(sus<=0){pit=true;coins=Math.max(0,coins-5);mode='stop';$('stH').textContent='Подвеска устала';$('stP').textContent='Бабу достал изоленту и ключ на тринадцать. Через минуту бусик как новый. Ремонт стоил 5 монет.';$('bNext').textContent='Бусик как новый';show('stop')}}
+
+function step(dt){const g=LEGS[leg],p=legT/g.dur,vy=vanY();legT+=dt;
+ speed=(g.v0+(g.v1-g.v0)*p)*(slow>0?.6:1);slow-=dt;shake-=dt;
+ const d=speed*dt;off+=d;rowAcc+=d;gap=240-40*p;
+ if(rowAcc>=gap&&legT<g.dur-2.5){rowAcc=0;spawnRow()}
+ courT-=dt;if(courT<=0&&legT<g.dur-3){spawnCour();courT=2.2+Math.random()*3}
+ const tx=LANES[lane];tilt=(tx-vx)*.004;vx+=(tx-vx)*Math.min(1,dt*14);
+ for(const e of ents){e.y+=(speed-e.v)*dt;
+  if(e.t==='cour'){if(e.pop>0)e.pop-=dt;continue}
+  if(e.done)continue;const near=Math.abs(e.x-vx)<36;
+  if(e.t==='coin'){if(near&&Math.abs(e.y-vy)<70){e.done=e.gone=true;coins++;beep(1200,.08,'triangle');if(coins===10)say('b','Это на мороженое, Бушка');if(coins===25)say('b','Это уже на аттракционы');if(coins===45)say('m','Бабу, мы богаты')}}
+  else if(near&&Math.abs(e.y-vy)<78){e.done=true;
+   if(e.t==='pud'){pud++;slow=.9;beep(300,.2,'sawtooth',.04);for(let i=0;i<14;i++)parts.push({x:vx+(Math.random()-.5)*50,y:vy-40+Math.random()*60,vx:(Math.random()-.5)*260,vy:-Math.random()*200,t:.6});if(Math.random()<.6){const l=pick(L.pudL);say(l[0],l[1]);say('b',pick(L.pud))}}
+   else{e.gone=e.t==='cone';bump(e.t);if(mode!=='play')return}}
+  else if(e.y>vy+95&&e.t!=='pud'){e.done=true;dodge++;streak++;if(streak%12===0){const l=pick(L.praise);say(l[0],l[1]);setTimeout(()=>say('b',pick(L.praiseR)),800)}}}
+ ents=ents.filter(e=>e.y<H+90&&!(e.gone&&e.t!=='cone')&&!(e.t==='cone'&&e.gone));
+ for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt+speed*dt*.3;q.vy+=500*dt;q.t-=dt}parts=parts.filter(q=>q.t>0);
+ for(const q of pops){q.y-=40*dt;q.t-=dt}pops=pops.filter(q=>q.t>0);
+ hud();
+ if(legT>=g.dur){kmDone+=g.km;if(leg<2){mode='stop';pit=false;$('stH').textContent=STOPS[leg][0];$('stP').textContent=STOPS[leg][1];$('bNext').textContent=leg?'Домой':'Едем дальше';show('stop');beep(660,.15);setTimeout(()=>beep(880,.25),150)}else finish()}}
+
+function finish(){mode='end';$('eKm').textContent=km(kmDone);$('eCour').textContent=cour;$('eDodge').textContent=dodge;$('eCoin').textContent=coins;$('ePud').textContent=pud;$('eBush').textContent=bush;
+ const ice=Math.floor(coins/5);$('eIce').textContent=ice?'Монет хватило бы на '+ice+' мороженых. Бабу всё равно заплатил сам.':'Монет не хватило даже на мороженое. Бабу всё равно купил.';
+ $('eRank').textContent=cour>=25?'Главный счетовод курьеров Днепра':cour>=12?'Главная Бушка Днепра':cour>=5?'Младший счетовод курьеров':'Курьеры сегодня прятались';
+ let b=0;try{b=+localStorage.getItem('babuBest')||0;if(cour>b)localStorage.setItem('babuBest',cour)}catch(e){}
+ best(Math.max(b,cour));show('end');beep(523,.15);setTimeout(()=>beep(659,.15),150);setTimeout(()=>beep(784,.3),300)}
+function best(n){$('best').textContent=n?'Рекорд: '+n+' курьеров за воскресенье':''}
+
+// drawing
+const P=(d,f,s,w)=>{const p=new Path2D(d);if(f){x.fillStyle=f;x.fill(p)}if(s){x.strokeStyle=s;x.lineWidth=w||1;x.lineCap='round';x.stroke(p)}};
+const R=(a,b,w,h,r,f)=>{x.fillStyle=f;x.beginPath();x.roundRect(a,b,w,h,r);x.fill()};
+const O=(a,b,r,f,ry)=>{x.fillStyle=f;x.beginPath();x.ellipse(a,b,r,ry||r,0,0,7);x.fill()};
+function road(){
+ x.fillStyle='#4CAF6E';x.fillRect(0,0,46,H);x.fillStyle='#D8D2C4';x.fillRect(46,0,20,H);x.fillRect(324,0,26,H);
+ x.fillStyle='#9AA0AD';x.fillRect(66,0,4,H);x.fillRect(320,0,4,H);x.fillStyle='#3D4354';x.fillRect(70,0,250,H);
+ x.fillStyle='#464C5F';x.fillRect(70,0,30,H);x.fillRect(290,0,30,H);
+ x.fillStyle='#4F9BD9';x.fillRect(350,0,40,H);x.fillStyle='#5B6170';x.fillRect(350,0,3,H);
+ x.fillStyle='#C2BBA9';for(let y=off%28-28;y<H;y+=28){x.fillRect(46,y,20,2);x.fillRect(324,y,26,2)}
+ x.fillStyle='#F1F3F8';x.fillRect(99,0,2,H);x.fillRect(289,0,2,H);
+ for(let y=off%64-64;y<H;y+=64){x.fillRect(160,y,4,34);x.fillRect(226,y,4,34)}
+ const cw=off%1700-120;if(cw<H+40)for(let a=106;a<286;a+=26)x.fillRect(a,cw,14,32);
+ for(let y=off%170-170;y<H+40;y+=170){const k=Math.round((off-y)/170)%2?4:-2;O(25+k,y+7,22,'#3A9159');O(20+k,y,22,'#2F8F57');O(15+k,y-6,11,'#45B06E')}
+ x.strokeStyle='#9CCFF5';x.lineWidth=2;x.lineCap='round';
+ for(let y=off*.6%150-150;y<H;y+=150){x.beginPath();x.moveTo(360,y);x.quadraticCurveTo(365,y-5,370,y);x.quadraticCurveTo(375,y+5,380,y);x.stroke()}
+}
+function hole(){x.translate(-113,-298);P('M88 296 q6 -16 26 -14 q22 -2 24 14 q4 14 -18 18 q-24 6 -32 -18 z','#262A36');P('M96 297 q6 -9 18 -8 q14 0 16 8 q0 9 -14 10 q-16 2 -20 -10 z','#14161D');P('M138 300 l12 6 l6 -4 M90 310 l-8 8',0,'#262A36',2)}
+function puddle(){x.translate(-278,-420);P('M248 418 q4 -16 28 -14 q26 -4 32 12 q6 14 -20 18 q-30 6 -40 -16 z','#5FA8DE');P('M262 412 q10 -6 22 -4',0,'#CFEAFF',3)}
+function cone(){for(const a of[-14,14]){R(a-12,-12,24,24,4,'#C24A12');O(a,0,9,'#FF7A1A');O(a,0,6,'#F4F6FB');O(a,0,3,'#FF7A1A')}}
+function coin(){O(0,0,13,'#E0A000');O(0,0,10,'#FFC93C');P('M-6 -3 q3 -5 8 -4',0,'#FFF3C4',2)}
+function courier(e){x.scale(e.s,e.s);if(e.flip)x.rotate(Math.PI);
+ O(5,6,15,'rgba(21,24,38,.3)',30);R(-2.5,-34,5,22,2.5,'#14161D');R(-2.5,14,5,22,2.5,'#14161D');R(-12,-23,24,3.5,1.75,'#2A2F3D');
+ P('M-7 -9 L-10 -21 M7 -9 L10 -21',0,'#178A66',4.5);O(0,-7,10.5,'#1FA37A',9);
+ R(-17,-3,34,30,5,e.hit?'#FFE08A':'#FFC93C');x.strokeStyle='#D99A00';x.lineWidth=1.5;x.beginPath();x.roundRect(-17,-3,34,30,5);x.stroke();
+ O(0,-15,6.5,'#F4F6FB');P('M0 -21 v12',0,'#C9CFD8',2);
+ if(e.flip)x.rotate(Math.PI);
+ if(e.hit){P(e.flip?'M-7 -12 l5 5 l9 -10':'M-7 12 l5 5 l9 -10',0,'#1F7A4A',4)}
+ else{x.fillStyle='#1B2140';x.font='800 10px Rubik,sans-serif';x.textAlign='center';x.fillText('Glovo',0,e.flip?-8:20)}
+ if(!e.hit){x.strokeStyle='#FFC93C';x.lineWidth=3;x.setLineDash([7,6]);x.beginPath();x.arc(0,0,40,0,7);x.stroke();x.setLineDash([])}
+}
+function van(){x.translate(-195,-621);
+ P('M175 537 Q202 529 229 537 Q237 540 237 553 L238 709 Q238 723 226 723 L178 723 Q166 723 166 709 L167 553 Q167 540 175 537 Z','rgba(21,24,38,.35)');
+ for(const[a,b]of[[155,552],[227,552],[155,662],[227,662]])R(a,b,8,30,3,'#14161D');
+ P('M161 577 l-9 -2 q-3 0 -3 4 v3 q0 4 3 4 l9 -2 z M229 577 l9 -2 q3 0 3 4 v3 q0 4 -3 4 l-9 -2 z','#8A93A1','#6F7786',1);
+ P('M168 528 Q195 520 222 528 Q230 531 230 544 L231 700 Q231 714 219 714 L171 714 Q159 714 159 700 L160 544 Q160 531 168 528 Z','#9FA8B5','#7A8392',1.5);
+ P('M166 530 Q195 522 224 530 L225 536 Q195 528 165 536 Z','#7F8896');R(164,537,14,6,3,'#FFF1BF');R(212,537,14,6,3,'#FFF1BF');
+ P('M165 546 Q195 538 225 546 L226 572 Q195 565 164 572 Z','#C3CAD4');P('M180 544 L178 568 M210 544 L212 568',0,'#A9B1BD',1.5);P('M170 552 q9 -4 16 -5',0,'#E8ECF1',2);
+ P('M165 575 Q195 567 225 575 L221 606 Q195 601 169 606 Z','#86B9E3','#5E7FA6',1);P('M170 576 Q180 573 190 572 L186 602 Q178 602 172 604 Z','rgba(181,216,243,.8)');
+ P('M177 583 q5 -3 10 0',0,'#2A2F3D',1.5);O(182,592,6.5,'#E8B48C');O(197,593,4.6,'#6B4A32');O(210,592,4.6,'#4A2F1F');
+ R(161,581,4.5,24,2,'#3D5273');R(224.5,581,4.5,24,2,'#3D5273');
+ P('M169 609 Q195 604 221 609 L223 699 Q195 705 167 699 Z','#BFC7D1');P('M173 613 Q178 611 183 611 L183 698 Q178 698 172 696 Z','rgba(214,220,228,.75)');
+ P('M187 626 h31 M187 644 h31 M187 662 h31 M187 680 h31',0,'#A7B0BC',2);
+ R(160.5,698,6,11,2,'#E0483D');R(223.5,698,6,11,2,'#E0483D');P('M165 709 h60 q4 0 4 3 q0 2 -10 2 h-48 q-10 0 -10 -2 q0 -3 4 -3 z','#7F8896')}
+function draw(){const vy=vanY();x.save();if(shake>0)x.translate((Math.random()-.5)*8,(Math.random()-.5)*8);
+ road();
+ for(const t of['pud','hole','cone','coin','cour'])for(const e of ents)if(e.t===t){x.save();x.translate(e.x,e.y);t==='pud'?puddle():t==='hole'?hole():t==='cone'?cone():t==='coin'?coin():courier(e);x.restore()}
+ if(cour<3)for(const e of ents)if(e.t==='cour'&&!e.hit){const a=Math.max(6,Math.min(294,e.x-45));R(a,e.y-66,90,24,12,'#fff');x.fillStyle='#1B2140';x.font='800 13px Rubik,sans-serif';x.textAlign='center';x.fillText('Тапни меня',a+45,e.y-49)}
+ if(LEGS[leg].dusk){const g=x.createLinearGradient(0,vy-330,0,vy-60);g.addColorStop(0,'rgba(255,241,191,0)');g.addColorStop(1,'rgba(255,241,191,.3)');x.fillStyle=g;x.beginPath();x.moveTo(vx-22,vy-70);x.lineTo(vx-62,vy-330);x.lineTo(vx+62,vy-330);x.lineTo(vx+22,vy-70);x.fill()}
+ x.save();x.translate(vx,vy);x.rotate(tilt);x.scale(.8,.8);van();x.restore();
+ for(const q of parts)O(q.x,q.y,4,'#9CCFF5');
+ if(LEGS[leg].dusk){x.fillStyle='rgba(40,44,120,.26)';x.fillRect(0,0,W,H)}
+ x.font='800 13px Rubik,sans-serif';x.textAlign='center';
+ for(const q of pops){x.globalAlpha=Math.min(1,q.t*2);R(q.x-44,q.y-14,88,24,12,'#FFC93C');x.fillStyle='#1B2140';x.fillText('+1 курьер',q.x,q.y+3);x.globalAlpha=1}
+ x.restore()}
+function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(mode==='play')step(dt);draw();requestAnimationFrame(frame)}
+
+// input
+let sx=null;
+const turn=d=>{if(mode!=='play')return;const n=Math.max(0,Math.min(2,lane+d));if(n!==lane){lane=n;beep(420,.05,'sine',.03)}};
+wrap.addEventListener('pointerdown',ev=>{if(mode!=='play')return;const r=wrap.getBoundingClientRect(),px=(ev.clientX-r.left)/S,py=(ev.clientY-r.top)/S;
+ let b=null,bd=52;for(const e of ents)if(e.t==='cour'&&!e.hit){const d=Math.hypot(e.x-px,e.y-py);if(d<bd){bd=d;b=e}}
+ if(b){b.hit=true;cour++;pops.push({x:Math.max(50,Math.min(340,b.x)),y:b.y-40,t:1});beep(880,.08,'triangle');setTimeout(()=>beep(1320,.1,'triangle'),70);
+  say('m','Бабу, '+cour+'-й курьер!');if(cour%3===1)setTimeout(()=>say('b',pick(L.cour)),500);hud()}
+ else sx=ev.clientX});
+wrap.addEventListener('pointermove',ev=>{if(sx===null)return;const d=ev.clientX-sx;if(Math.abs(d)>26){turn(d>0?1:-1);sx=ev.clientX}});
+for(const n of['pointerup','pointercancel','pointerleave'])wrap.addEventListener(n,()=>sx=null);
+addEventListener('keydown',ev=>{if(ev.key==='ArrowLeft'||ev.key==='a')turn(-1);if(ev.key==='ArrowRight'||ev.key==='d')turn(1)});
+document.addEventListener('visibilitychange',()=>last=0);
+function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+$('bStart').onclick=()=>{audio();newGame()};
+$('bAgain').onclick=()=>{audio();newGame()};
+$('bNext').onclick=()=>{if(pit){pit=false;sus=3;ents=[];rowAcc=0;mode='play';show('');hud();last=0}else startLeg(leg+1)};
+$('mute').onclick=ev=>{ev.stopPropagation();sound=!sound;$('mute').textContent='Звук: '+(sound?'да':'нет')};
+$('mute').addEventListener('pointerdown',ev=>ev.stopPropagation());
+for(const[i,d]of[['bL',-1],['bR',1]])$(i).addEventListener('pointerdown',ev=>{ev.stopPropagation();ev.preventDefault();turn(d)});
+try{best(+localStorage.getItem('babuBest')||0)}catch(e){}
+window.__g={get s(){return{mode,leg,legT,cour,coins,sus,n:ents.length}},skip(t){legT=t},ents:()=>ents};
+hud();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
