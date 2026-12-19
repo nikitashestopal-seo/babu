@@ -1,0 +1,3 @@
+# build intermediates (src/build.sh)
+src/game.js
+src/index.html
