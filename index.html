@@ -782,7 +782,7 @@ function audio(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioConte
   o1.start();o2.start();lfo.start();ns.start();eng={o1,o2,f,g,nf,ng,lfo}}ac.resume()}catch(e){}}
 function engUp(){if(!eng||!ac)return;const t=ac.currentTime,pl=mode==='play',idle=mode==='title'||mode==='stop'||mode==='end',sp=pl?speed:0,gear=sp<1?0:(sp%95)/95,fr=pl?46+sp*.075+gear*26+(skid>0?18:0):38;
  eng.o1.frequency.setTargetAtTime(fr,t,.08);eng.o2.frequency.setTargetAtTime(fr/2,t,.08);eng.f.frequency.setTargetAtTime(260+sp*1.6,t,.1);eng.lfo.frequency.setTargetAtTime(9+sp*.03,t,.1);
- eng.g.gain.setTargetAtTime(pl?.05+Math.min(.03,sp/14000):idle?.014:0,t,.15);eng.ng.gain.setTargetAtTime(pl?Math.min(.05,sp/7000)+(skid>0?.06:0):0,t,.1);eng.nf.frequency.setTargetAtTime(500+sp*2.2+(skid>0?1400:0),t,.1)}
+ eng.g.gain.setTargetAtTime(pl?.024+Math.min(.014,sp/14000):idle?.01:0,t,.15);eng.ng.gain.setTargetAtTime(pl?Math.min(.02,sp/9000)+(skid>0?.05:0):0,t,.1);eng.nf.frequency.setTargetAtTime(500+sp*2.2+(skid>0?1400:0),t,.1)}
 function noise(d,f0,f1,v,q,pan){if(!sound||!ac)return;try{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=nbuf;f.type='bandpass';f.Q.value=q||1;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d*.3);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);let out=g;if(pan!=null&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,pan));g.connect(p);out=p}out.connect(master);s.start(t,Math.random());s.stop(t+d+.05)}catch(e){}}
 function tone(f0,f1,d,ty,v,pan){if(!sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=ty;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d*.25);g.gain.exponentialRampToValueAtTime(.0001,t+d);
@@ -985,10 +985,11 @@ const SONGS={
   m:sq('D5 . F5 G5 A5 . A5 G5 F5 . E5 . D5 . E5 F5 G5 . E5 . D5 . C5 . D5 . F5 G5 A5 . C6 . Bb5 A5 G5 . A5 G5 F5 E5 D5 . D5 . . . . .'),
   b:sq('D3 . . A3 . . D3 . . A3 . . G2 . . D3 . . C3 . . G3 . . D3 . . A3 . . F2 . . C3 . . A2 . . E3 . . D3 . . A2 . .')}};
 let sgK='',sgI=0;
+function mnote(f,d,v,ty){if(!sound||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=ty||'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(v*.45,t+d*.5);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05)}catch(e){}}
 function sgTick(){const k=mode==='play'?(endless?'d0':'d'+leg%3):mode==='bbq'?'bq':'',s=SONGS[k];if(k!==sgK){sgK=k;sgI=0}
  if(s&&ac&&sound&&!document.hidden&&!(mode==='play'&&cine>.6)){const L=s.m.length,i=sgI++%L,f=s.m[i],b=s.b[i%s.b.length];
-  if(f>0){let h=1;while(h<8&&s.m[(i+h)%L]===-1)h++;const d=s.ms*.001*(h+.9);tone(f,f,d,'triangle',.022);if(s.bell){tone(f*2,f*2,Math.min(.5,d),'sine',.012);tone(f*4,f*4,.12,'sine',.005)}else tone(f*2,f*2,s.ms*.001,'sine',.006)}
-  if(b>0)tone(b,b,s.ms*.0036,'sine',.036);if(s.bell?i%(s.n/2)===0:i%s.n===s.n/2)noise(.035,9000,7000,s.bell?.006:.008,3)}
+  if(f>0){let h=1;while(h<8&&s.m[(i+h)%L]===-1)h++;const d=s.ms*.001*(h+.9);mnote(f,d,.1);mnote(f*2,Math.min(.6,d),s.bell?.045:.025,'sine');if(s.bell)mnote(f*4,.14,.014,'sine')}
+  if(b>0)mnote(b,s.ms*.0036,.085,'sine');if(s.bell?i%(s.n/2)===0:i%s.n===s.n/2)noise(.035,9000,7000,s.bell?.012:.014,3)}
  setTimeout(sgTick,s?s.ms:200)}
 sgTick();
 
