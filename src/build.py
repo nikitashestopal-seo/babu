@@ -330,6 +330,27 @@ rp('</style>\n</head>',"""#stop.on>*,#end.on>*,#album.on>*{animation:riseIn .45s
 </head>""")
 open(p,'w',encoding='utf-8').write(s)
 
+# v27: stop illustrations (src/art/*.jpg, generated in Ideogram) replace the two SVG pictures; snow drifts over them;
+# two-step stop screen (classes pa/pb on #stop, see stops.js)
+s=open(p,encoding='utf-8').read()
+s,_n=re.subn(r'<div class="art h" id="art[01]">.*?</div>\s*','',s,flags=re.S);assert _n==2,_n
+def art(k,alt):
+    d=base64.b64encode(open(_D+'art/'+k+'.jpg','rb').read()).decode()
+    return '<div class="art ph h" id="art_%s"><img alt="%s" width="800" height="400" src="data:image/jpeg;base64,%s"></div>\n    '%(k,alt,d)
+rp('<p id="stP"></p>',''.join(art(k,a) for k,a in [('glob','Колесо обозрения в зимнем парке'),('shev','Мост на Монастырский остров'),('mam','Двор дяди Мамуки с мангалом'),('nab','Набережная Днепра зимой'),('ice','Каток с огоньками')])+'<p id="stP"></p>')
+rp('.art.h{display:none}',""".art.h{display:none}
+.art{position:relative}
+.art img{display:block;width:100%;height:auto;transform-origin:50% 62%;animation:artZoom 16s ease-in-out infinite alternate}
+.art.ph::before,.art.ph::after{content:"";position:absolute;inset:-10px -40px;pointer-events:none;transform:skewX(-9deg)}
+.art.ph::before{background-image:radial-gradient(circle at 22px 30px,#fff 1.4px,transparent 1.9px),radial-gradient(circle at 96px 64px,#fff 1.1px,transparent 1.6px),radial-gradient(circle at 140px 18px,#fff 1.5px,transparent 2px),radial-gradient(circle at 60px 120px,#fff 1.2px,transparent 1.7px),radial-gradient(circle at 128px 146px,#fff 1.4px,transparent 1.9px);background-size:170px 170px;animation:artSnow 7s linear infinite}
+.art.ph::after{background-image:radial-gradient(circle at 30px 20px,rgba(255,255,255,.75) 1px,transparent 1.5px),radial-gradient(circle at 84px 70px,rgba(255,255,255,.75) .9px,transparent 1.4px),radial-gradient(circle at 54px 104px,rgba(255,255,255,.75) 1px,transparent 1.5px);background-size:120px 120px;animation:artSnow2 12s linear infinite}
+@keyframes artSnow{to{background-position:0 170px}}
+@keyframes artSnow2{to{background-position:0 120px}}
+@keyframes artZoom{from{transform:scale(1)}to{transform:scale(1.07)}}
+#stop.pa #dH,#stop.pa #dest,#stop.pa #dP,#stop.pa #stNextH,#stop.pa #stNext{display:none!important}
+#stop.pb .art,#stop.pb #stP,#stop.pb #stResH,#stop.pb #stRes{display:none!important}""")
+open(p,'w',encoding='utf-8').write(s)
+
 # final step: the GitHub Pages copy (repo root index.html) with home-screen meta tags
 s=open(p,encoding='utf-8').read()
 a='<meta name="viewport"'

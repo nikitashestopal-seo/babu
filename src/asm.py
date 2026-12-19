@@ -441,6 +441,15 @@ out=R(out,"home();hud();requestAnimationFrame(frame);","/*road*/"+_rd+"\nhome();
 out=R(out,"for(let i=0;i<7;i++)tree(i%2?27:18,64+i*128);","")
 out=R(out,"for(const e of ents){if(e.t==='cross')crossDraw(e,-EX,W+EX);","rsDraw();for(const e of ents){if(e.t==='cross')crossDraw(e,-EX,W+EX);")
 out=R(out,"R(a,y,5,6,1,'#FFD98A')}}}","R(a,y,5,6,1,'#FFD98A')}}rsLights(g)}")
+# ---------- v27: stop illustrations for all five destinations and a two-step stop screen (stops.js)
+_st=open(B+'stops.js',encoding='utf-8').read()
+out=R(out,"/*road*/","/*stops*/"+_st+"\n/*road*/")
+out=R(out,"$('art0').classList.toggle('h',first||RUN[i-1].art!==0);$('art1').classList.toggle('h',first||RUN[i-1].art!==1);","artShow(first?'':RUN[i-1].dk||'');")
+out=R(out,"for(const i of['art0','art1'])$(i).classList.add('h');","artShow('');",2)
+out=R(out," for(const a of['art0','art1'])$(a).classList.add('h');\n","")
+out=R(out,"$('bHome').style.display='none';show('stop');if(!first){tune([660,880]);","$('bHome').style.display='none';stPhase(!first&&!endless&&i<2&&RUN[i-1].dk?1:0);show('stop');if(!first){tune([660,880]);")
+out=R(out,"$('bNext').onclick=()=>{audio();if(pit){","$('bNext').onclick=()=>{audio();if(stPh===1){stPhase(2);return}if(pit){")
+assert 'art0' not in out and 'art1' not in out
 open(B+'game.js','w',encoding='utf-8').write(out)
 
 print('assembled')
