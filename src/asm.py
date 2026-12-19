@@ -435,6 +435,12 @@ for x,y in [("Мамука, брат! ","Мамука! "),("Мамука, бра
     out=out.replace(x,y)
 out=R(out,"'Гамарджоба, брат!'","'Гамарджоба, Мамука!'")
 assert 'Брат' not in out and 'брат' not in out.replace('обратном','')
+# ---------- v26: living roadside (road.js): scenery layer with a longer period, skaters, ducks, kiosk, New Year lights
+_rd=open(B+'road.js',encoding='utf-8').read()
+out=R(out,"home();hud();requestAnimationFrame(frame);","/*road*/"+_rd+"\nhome();hud();requestAnimationFrame(frame);")
+out=R(out,"for(let i=0;i<7;i++)tree(i%2?27:18,64+i*128);","")
+out=R(out,"for(const e of ents){if(e.t==='cross')crossDraw(e,-EX,W+EX);","rsDraw();for(const e of ents){if(e.t==='cross')crossDraw(e,-EX,W+EX);")
+out=R(out,"R(a,y,5,6,1,'#FFD98A')}}}","R(a,y,5,6,1,'#FFD98A')}}rsLights(g)}")
 open(B+'game.js','w',encoding='utf-8').write(out)
 
 print('assembled')
